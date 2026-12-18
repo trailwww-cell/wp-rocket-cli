@@ -563,13 +563,20 @@ class WPRocket_CLI extends WP_CLI_Command {
 			$options_api     = new WP_Rocket\Admin\Options( 'wp_rocket_' );
 			$current_options = $options_api->get( 'settings', array() );
 
-			$settings['consumer_key']     = $current_options['consumer_key'];
-			$settings['consumer_email']   = $current_options['consumer_email'];
-			$settings['secret_key']       = $current_options['secret_key'];
-			$settings['secret_cache_key'] = $current_options['secret_cache_key'];
-			$settings['minify_css_key']   = $current_options['minify_css_key'];
-			$settings['minify_js_key']    = $current_options['minify_js_key'];
-			$settings['version']          = $current_options['version'];
+			// Never import site-specific values, even when local settings are incomplete.
+			$local_keys = array(
+				'consumer_key',
+				'consumer_email',
+				'secret_key',
+				'secret_cache_key',
+				'minify_css_key',
+				'minify_js_key',
+				'version',
+			);
+
+			foreach ( $local_keys as $key ) {
+				$settings[ $key ] = isset( $current_options[ $key ] ) ? $current_options[ $key ] : null;
+			}
 
 			$options_api->set( 'settings', $settings );
 
